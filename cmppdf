@@ -27,15 +27,15 @@ USAGE=$(cat <<'EOF'
 
    --diff diff-option1,diff-option2, ...
 
-     Implies --text.  
+     Implies --text.
      Specify options to pass to the 'diff' command (default is '-u').
 
    -o, --outprefix PATHPREFIX
 
-     With this option a "difference file" is created for each page which has 
+     With this option a "difference file" is created for each page which has
      differences.  The files will be named PREFIXpage_NNN.png (or with -t: .txt).
      If PREFIX has a trailing '/' the named directory will be created if needed.
-     
+
      With visual comparison (the default), the files will be .png images with
      changed parts highlighted in RED.   With text comparison (--text option),
      the files will contain output from the 'diff' command, or if PATHPREFIX
@@ -167,7 +167,7 @@ fi
 file_1="$1"
 file_2="$2"
 
-shortcut_ok= 
+shortcut_ok=
 [ -n "$quiet" ] && [ -n "$textonly" ] && [ -z "$diff_basepath" ] && shortcut_ok=yes
 
 # Create a unique directory for temp files
@@ -246,10 +246,16 @@ run_pdftk "$path_1" "$pw1" burst output f1-page_%03d.pdf
 run_pdftk "$path_2" "$pw2" burst output f2-page_%03d.pdf
 
 status=0
+npages=$(ls f1-page_*.pdf | wc -l)   # number of pages in FILE1
+n=0                                  # current page counter
 
 # we loop over the individual pages of the first file
 for f1 in `echo f1-page_*.pdf`
 do
+  n=$((n+1))
+  info=          # extra text for the "Created" message (only set for images)
+  compare_out=   # what compare printed (score, or error message)
+
   # Set $page to e.g. 'page_003'
   page="${f1/f1-/}"
   page="${page/.pdf/}"
@@ -259,7 +265,7 @@ do
 
   if [ ! -r "$f2" ] ; then
     status=1
-    [ -n "$quiet" ] || echo "$page is NOT PRESENT in the second file ($file_2)" >&2
+    [ -n "$quiet" ] || echo "[$n/$npages] $page is NOT PRESENT in the second file ($file_2)" >&2
     continue
   fi
 
@@ -290,7 +296,7 @@ do
 
   # Now we compare the checksums
   if [ "$B2S_1" = "$B2S_2" ]; then
-    [ -n "$quiet" ] || echo "$page: same" >&2;
+    [ -n "$quiet" ] || echo "[$n/$npages] $page: same" >&2;
   else
     status=1
     # The checksums are different.
@@ -305,17 +311,21 @@ do
           (eval $setdashx; diff "${diff_opts[@]}" "$g1" "$g2" > "$outfile") || true
         else
           outfile="${diff_basepath}${page}.png"
-          (eval $setdashx; compare "$g1" "$g2" "$outfile") || true
+          # compare prints e.g. "538.384 (0.00821522)": raw difference, then
+          # relative difference (0 = same, 1 = completely different)
+          compare_out=$(eval $setdashx; compare -metric RMSE "$g1" "$g2" "$outfile" 2>&1) || true
+          info=$(echo "$compare_out" | awk '{gsub(/[()]/, "", $2); printf "%.2f%% different (raw diff = %s) ", $2*100, $1}')
         fi
         if [ -r "$outfile" ] ; then
-          [ -n "$quiet" ] || echo "Created '$outfile'" >&2
+          [ -n "$quiet" ] || echo "[$n/$npages] ${info}Created '$outfile'" >&2
         else
+          [ -z "$compare_out" ] || echo "$compare_out" >&2   # show compare's error, if any
           echo "Error creating '$outfile'" >&2 # e.g. non-writable directory?
           exit 2
         fi
       fi
     else
-      [ -n "$quiet" ] || echo "$page: different" >&2;
+      [ -n "$quiet" ] || echo "[$n/$npages] $page: different" >&2;
     fi
   fi
 done
