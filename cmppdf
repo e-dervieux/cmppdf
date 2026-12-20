@@ -15,7 +15,7 @@ USAGE=$(cat <<'EOF'
     cmppdf [-q] FILE1 FILE2                        # compare appearance
     cmppdf [-q] --text FILE1 FILE2                 # compare text only
     cmppdf [-q] --text -o - FILE1 FILE2 >diffs.txt # capture diffs
-    cmppdf [-q] -pw PASSWORD ... FILE1 FILE2       # handle passwords
+    cmppdf [-q] --pw PASSWORD ... FILE1 FILE2      # handle passwords
 
  EXIT STATUS
    0  if no differences found
@@ -23,7 +23,7 @@ USAGE=$(cat <<'EOF'
    2+ if trouble
 
  OPTIONS
-   -t, --text      Compare the text in the PDFs, ignoring grapical appearance.
+   -t, --text      Compare the text in the PDFs, ignoring graphical appearance.
 
    --diff diff-option1,diff-option2, ...
 
@@ -47,9 +47,21 @@ USAGE=$(cat <<'EOF'
 
      For when a pdf requires a password to open; if not given, prompts.
 
+   -r, --resolution DPI
+
+     Resolution used to render pages for visual comparison (default 150).
+
+   --tmpdir DIR
+
+     Use the existing directory DIR for temporary files, and keep them
+     afterwards (useful for debugging).  By default a temporary directory
+     is created and removed automatically.
+
    -q, --quiet     Suppress progress messages
 
    -d, --debug     Show detailed information about commands run
+
+   -h, --help      Show this help
 
  AUTHOR
    Jim Avera (jim.avera at gmail)
@@ -172,7 +184,7 @@ path_1=$(realpath "$file_1")
 path_2=$(realpath "$file_2")
 if [ "$diff_basepath" = "-" ] ; then
   if [ -z "$textonly" ] ; then
-    echo "--outpath '-' may only be used with --text" >&2;
+    echo "-o - (diffs to stdout) may only be used with --text" >&2;
     exit 2
   fi
 elif [ -n "$diff_basepath" ] ; then

@@ -7,11 +7,11 @@ It can be used with
 cmppdf FILE1 FILE2                        # compare appearance
 cmppdf --text FILE1 FILE2                 # compare text
 
-cmppdf -o OUTPREFIX FILE1 FILE2           # save difference jpegs
+cmppdf -o OUTPREFIX FILE1 FILE2           # save difference pngs 
 cmppdf --text -o - FILE1 FILE2 >diffs.txt # capture diffs
 
-cmppdf -pw COMMON_PASSWORD ... FILE1 FILE2 # handle passwords
-cmppdf -pw1 PASS1 -pw2 PASS2 ... FILE1 FILE2
+cmppdf --pw COMMON_PASSWORD ... FILE1 FILE2 # handle passwords
+cmppdf --pw1 PASS1 --pw2 PASS2 ... FILE1 FILE2
 
 cmppdf --help  # full documentation
 ```
