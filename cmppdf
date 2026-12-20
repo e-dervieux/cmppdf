@@ -176,6 +176,11 @@ if [ "$diff_basepath" = "-" ] ; then
     exit 2
   fi
 elif [ -n "$diff_basepath" ] ; then
+  # Make the prefix absolute, since output files are written after we cd to $tmpdir
+  case "$diff_basepath" in
+    /*) ;;                                         # already absolute
+    *)  diff_basepath="$PWD/$diff_basepath" ;;
+  esac
   case "$diff_basepath" in
     */) [ -d "$diff_basepath" ] || mkdir -v "$diff_basepath" ;;
     *)  [ ! -d "$diff_basepath" ] || diff_basepath="${diff_basepath}/" ;;
