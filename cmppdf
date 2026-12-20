@@ -107,8 +107,7 @@ declare -a diff_opts=()
 
 TEMP=$(getopt -o 'ho:r:tqd' \
         --long 'help,resolution:,textonly,diff-opts:,debug,tmpdir:,outprefix:,pw:,pw1:,pw2:,quiet' \
-        -n "$progname" -- ${1+"$@"})
-[ $? -eq 0 ] || { echo "$progname -h for help" >&2; exit 2; }
+        -n "$progname" -- ${1+"$@"}) || { echo "$progname -h for help" >&2; exit 2; }
 
 # Hack to try to work on MacOS which has BSD getopt
 case "$TEMP" in
@@ -180,8 +179,8 @@ if [ -z "$tmpdir" ] ; then
 fi
 
 # Get fully-qualified paths so we can change the current directory
-path_1=$(realpath "$file_1")
-path_2=$(realpath "$file_2")
+path_1=$(realpath "$file_1") || exit 2
+path_2=$(realpath "$file_2") || exit 2
 if [ "$diff_basepath" = "-" ] ; then
   if [ -z "$textonly" ] ; then
     echo "-o - (diffs to stdout) may only be used with --text" >&2;
@@ -211,15 +210,17 @@ fi
 # First try without input_pw and if that fails then with it.  This is
 # necessary because input_pw A=PROMPT is specified then pdftk always prompts
 # even if the file is not encrypted.
-# INFILE will use "filehandle" 'A'.  stderr is always sent to /dev/null
+# INFILE will use "filehandle" 'A'.  Errors of the first try are hidden
+# (it fails on purpose for encrypted files); those of the second are shown.
+# Exits the script with status 2 if both tries fail.
 function run_pdftk {
   local inpath="$1" ; shift
   local pw="$1" ; shift
   [ -r "$inpath" ] || { echo "$inpath : UNREADABLE" >&2; exit 2; }
   ( eval $setdashx ;
     pdftk A="$inpath" "$@" dont_ask 2>/dev/null \
-      || pdftk A="$inpath" input_pw "A=$pw" "$@" dont_ask 2>/dev/null
-  )
+      || pdftk A="$inpath" input_pw "A=$pw" "$@" dont_ask
+  ) || exit 2
 }
 
 
