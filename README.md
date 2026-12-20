@@ -4,14 +4,14 @@ This is a bash script to visually or textually compare two PDF files.
 It can be used with
 
 ```
-cmppdf FILE1 FILE2                        # compare appearance
-cmppdf --text FILE1 FILE2                 # compare text
+cmppdf FILE1 FILE2                             # compare appearance
+cmppdf --textonly FILE1 FILE2                  # compare text
 
-cmppdf -o OUTPREFIX FILE1 FILE2           # save difference jpegs
-cmppdf --text -o - FILE1 FILE2 >diffs.txt # capture diffs
+cmppdf -o OUTPREFIX FILE1 FILE2                # save difference pngs
+cmppdf --textonly -o - FILE1 FILE2 >diffs.txt  # capture diffs
 
-cmppdf -pw COMMON_PASSWORD ... FILE1 FILE2 # handle passwords
-cmppdf -pw1 PASS1 -pw2 PASS2 ... FILE1 FILE2
+cmppdf --pw COMMON_PASSWORD ... FILE1 FILE2    # handle passwords
+cmppdf --pw1 PASS1 --pw2 PASS2 ... FILE1 FILE2
 
 cmppdf --help  # full documentation
 ```
