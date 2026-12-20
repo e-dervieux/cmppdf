@@ -193,7 +193,7 @@ elif [ -n "$diff_basepath" ] ; then
     *)  diff_basepath="$PWD/$diff_basepath" ;;
   esac
   case "$diff_basepath" in
-    */) [ -d "$diff_basepath" ] || mkdir -v "$diff_basepath" ;;
+    */) [ -d "$diff_basepath" ] || mkdir "$diff_basepath" || exit 2 ;;
     *)  [ ! -d "$diff_basepath" ] || diff_basepath="${diff_basepath}/" ;;
   esac
   # Remove any pre-existing output files
@@ -259,8 +259,7 @@ do
 
   if [ ! -r "$f2" ] ; then
     status=1
-    if [ -n "$shortcut_ok" ] ; then exit $status ; fi
-    echo "$page is NOT PRESENT in the second file ($file_2)" >& 2;
+    [ -n "$quiet" ] || echo "$page is NOT PRESENT in the second file ($file_2)" >&2
     continue
   fi
 
@@ -294,7 +293,6 @@ do
     [ -n "$quiet" ] || echo "$page: same" >&2;
   else
     status=1
-    if [ -n "$shortcut_ok" ] ; then exit $status ; fi
     # The checksums are different.
     # Create a difference file for each page (if requested)
     if [ -n "$diff_basepath" ] ; then
@@ -330,7 +328,7 @@ do
 
   f1="${f2/f2/f1}"
   if [ ! -r "$f1" ] ; then
-    [ -z "$quiet" ] && echo "$page is NOT PRESENT in the first file ($file_1)" >& 2;
+    [ -n "$quiet" ] || echo "$page is NOT PRESENT in the first file ($file_1)" >&2
     status=1
     #exit $status
     continue
