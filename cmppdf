@@ -94,7 +94,7 @@ pw2=PROMPT
 declare -a diff_opts=()
 
 TEMP=$(getopt -o 'ho:r:tqd' \
-        --long 'help,resolution:,textonly,diff-opts:,debug,tmpdir:,output:,pw:,pw1:,pw2:,quiet' \
+        --long 'help,resolution:,textonly,diff-opts:,debug,tmpdir:,outprefix:,pw:,pw1:,pw2:,quiet' \
         -n "$progname" -- ${1+"$@"})
 [ $? -eq 0 ] || { echo "$progname -h for help" >&2; exit 2; }
 
