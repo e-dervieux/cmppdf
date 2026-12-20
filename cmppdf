@@ -12,10 +12,10 @@ USAGE=$(cat <<'EOF'
     cmppdf -- Compare the visual appearance or text of PDF files
 
  SYNOPSIS
-    cmppdf [-q] FILE1 FILE2                        # compare appearance
-    cmppdf [-q] --text FILE1 FILE2                 # compare text only
-    cmppdf [-q] --text -o - FILE1 FILE2 >diffs.txt # capture diffs
-    cmppdf [-q] --pw PASSWORD ... FILE1 FILE2      # handle passwords
+    cmppdf [-q] FILE1 FILE2                            # compare appearance
+    cmppdf [-q] --textonly FILE1 FILE2                 # compare text only
+    cmppdf [-q] --textonly -o - FILE1 FILE2 >diffs.txt # capture diffs
+    cmppdf [-q] --pw PASSWORD ... FILE1 FILE2          # handle passwords
 
  EXIT STATUS
    0  if no differences found
@@ -23,11 +23,11 @@ USAGE=$(cat <<'EOF'
    2+ if trouble
 
  OPTIONS
-   -t, --text      Compare the text in the PDFs, ignoring graphical appearance.
+   -t, --textonly  Compare the text in the PDFs, ignoring graphical appearance.
 
-   --diff diff-option1,diff-option2, ...
+   --diff-opts diff-option1,diff-option2, ...
 
-     Implies --text.
+     Implies --textonly.
      Specify options to pass to the 'diff' command (default is '-u').
 
    -o, --outprefix PATHPREFIX
@@ -37,7 +37,7 @@ USAGE=$(cat <<'EOF'
      If PREFIX has a trailing '/' the named directory will be created if needed.
 
      With visual comparison (the default), the files will be .png images with
-     changed parts highlighted in RED.   With text comparison (--text option),
+     changed parts highlighted in RED.   With text comparison (--textonly option),
      the files will contain output from the 'diff' command, or if PATHPREFIX
      is '-' then all diffs are written to stdout.
 
@@ -66,7 +66,7 @@ USAGE=$(cat <<'EOF'
  AUTHOR
    Jim Avera (jim.avera at gmail)
      Added command-line processing
-     Added --text support
+     Added --textonly support
      Allow PDFs to have passwords (prompted interactively)
      Reworked temp files to allow curr-dir to be read-only
       and allow FILE1 and FILE2 to be the same.
@@ -86,7 +86,7 @@ echo "$RCSID" | sed -n -e 's/.*,v \([0-9][0-9]*\.[.0-9]*\).*/ This is Version \1
 ##########################################################################
 # The basic idea:
 # 1. Split each pdf into possibly-multiple single-page pdf files.
-# 2. Convert each pdf into a .png image, or with --text, extract
+# 2. Convert each pdf into a .png image, or with --textonly, extract
 #    the text for the page into a .txt file.
 # 3. Compute and compare checksums of the corresponding file pairs.
 
@@ -188,7 +188,7 @@ path_1=$(realpath "$file_1") || exit 2
 path_2=$(realpath "$file_2") || exit 2
 if [ "$diff_basepath" = "-" ] ; then
   if [ -z "$textonly" ] ; then
-    echo "-o - (diffs to stdout) may only be used with --text" >&2;
+    echo "-o - (diffs to stdout) may only be used with --textonly" >&2;
     exit 2
   fi
 elif [ -n "$diff_basepath" ] ; then
@@ -308,7 +308,7 @@ do
     # Create a difference file for each page (if requested)
     if [ -n "$diff_basepath" ] ; then
       if [ "$diff_basepath" = "-" ] ; then
-        # only with --text
+        # only with --textonly
         (eval $setdashx; diff "${diff_opts[@]}" "$g1" "$g2") || true
       else
         if [ -n "$textonly" ] ; then
