@@ -121,7 +121,7 @@ case "$TEMP" in
     declare -a newopts=();
     while [ $# -gt 0 ] ; do
       case "$1" in
-        -o*|-r*|--diff-opts|--tmpdir) newopts+=("$1" "$2") ; shift; shift ;;
+        -o*|-r*|--outprefix|--resolution|--diff-opts|--tmpdir|--pw|--pw1|--pw2) newopts+=("$1" "$2") ; shift; shift ;;
         -*) newopts+=("$1"); shift ;;
         *) break ;;
       esac
@@ -166,6 +166,11 @@ if [ $# -ne 2 ] ; then
 fi
 file_1="$1"
 file_2="$2"
+
+# Check that the required commands are installed (see README, Dependencies)
+for cmd in pdftk pdftotext pdftoppm compare b2sum ; do
+  command -v "$cmd" >/dev/null || { echo "$progname: '$cmd' not found, see README (Dependencies)" >&2; exit 2; }
+done
 
 shortcut_ok=
 [ -n "$quiet" ] && [ -n "$textonly" ] && [ -z "$diff_basepath" ] && shortcut_ok=yes
@@ -246,8 +251,8 @@ run_pdftk "$path_1" "$pw1" burst output f1-page_%03d.pdf
 run_pdftk "$path_2" "$pw2" burst output f2-page_%03d.pdf
 
 status=0
-npages=$(ls f1-page_*.pdf | wc -l)   # number of pages in FILE1
-n=0                                  # current page counter
+npages=$(ls f1-page_*.pdf | wc -l | tr -d ' ')   # number of pages in FILE1 (tr: macOS pads with spaces)
+n=0                                              # current page counter
 
 # we loop over the individual pages of the first file
 for f1 in `echo f1-page_*.pdf`
